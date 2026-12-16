@@ -66,6 +66,9 @@ fun NoteScreen(
             Text("Guardar nota")
         }
 
+        OutlinedButton(onClick = viewModel::syncWithCloud, modifier = Modifier.fillMaxWidth()) {
+            Text("Sincronizar com Supabase")
+        }
         FileButtons(
             onExportClick = viewModel::exportNotesToFile,
             onReadClick = viewModel::readNotesFile

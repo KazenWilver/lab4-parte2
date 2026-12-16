@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lab4_parte2.data.NoteRepository
+import com.example.lab4_parte2.data.SyncResult
 import com.example.lab4_parte2.data.files.NoteFileManager
 import com.example.lab4_parte2.data.local.Note
 import com.example.lab4_parte2.data.local.NoteDatabase
@@ -42,6 +43,10 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
     private val _statusMessage = MutableStateFlow<String?>(null)
     val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
 
+    init {
+        syncWithCloud()
+    }
+
     fun updateTitle(newTitle: String) {
         _noteTitle.value = newTitle
     }
@@ -56,13 +61,24 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
         if (title.isBlank() && content.isBlank()) return
 
         viewModelScope.launch {
-            repository.insert(Note(title = title, content = content))
+            val result = repository.insert(Note(title = title, content = content))
             clearForm()
+            showSyncResult(result, successMessage = "Nota guardada no Room e no Supabase")
         }
     }
 
     fun deleteNote(note: Note) {
-        viewModelScope.launch { repository.delete(note) }
+        viewModelScope.launch {
+            val result = repository.delete(note)
+            showSyncResult(result, successMessage = "Nota apagada no Room e no Supabase")
+        }
+    }
+
+    fun syncWithCloud() {
+        viewModelScope.launch {
+            val result = repository.syncFromCloud()
+            showSyncResult(result, successMessage = "Notas sincronizadas com o Supabase")
+        }
     }
 
     fun exportNotesToFile() {
@@ -76,6 +92,14 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val content = noteFileManager.readExportedNotes()
             _fileContent.value = content ?: "O ficheiro ainda não existe. Exporte as notas primeiro."
+        }
+    }
+
+    private fun showSyncResult(result: SyncResult, successMessage: String) {
+        _statusMessage.value = when (result) {
+            SyncResult.Success -> successMessage
+            SyncResult.NotConfigured -> "Supabase não configurado: dados guardados só no Room"
+            is SyncResult.Failure -> "Sem ligação ao Supabase (${result.reason}). Dados guardados no Room"
         }
     }
 
