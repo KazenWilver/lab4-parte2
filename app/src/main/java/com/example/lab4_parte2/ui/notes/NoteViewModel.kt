@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lab4_parte2.data.NoteRepository
+import com.example.lab4_parte2.data.files.NoteFileManager
 import com.example.lab4_parte2.data.local.Note
 import com.example.lab4_parte2.data.local.NoteDatabase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +22,8 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
         NoteDatabase.getDatabase(application).noteDao()
     )
 
+    private val noteFileManager = NoteFileManager(application)
+
     val allNotes: StateFlow<List<Note>> = repository.allNotes.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -32,6 +35,12 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _noteContent = MutableStateFlow("")
     val noteContent: StateFlow<String> = _noteContent.asStateFlow()
+
+    private val _fileContent = MutableStateFlow<String?>(null)
+    val fileContent: StateFlow<String?> = _fileContent.asStateFlow()
+
+    private val _statusMessage = MutableStateFlow<String?>(null)
+    val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
 
     fun updateTitle(newTitle: String) {
         _noteTitle.value = newTitle
@@ -54,6 +63,20 @@ class NoteViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteNote(note: Note) {
         viewModelScope.launch { repository.delete(note) }
+    }
+
+    fun exportNotesToFile() {
+        viewModelScope.launch {
+            val filePath = noteFileManager.exportNotes(allNotes.value)
+            _statusMessage.value = "Notas exportadas para $filePath"
+        }
+    }
+
+    fun readNotesFile() {
+        viewModelScope.launch {
+            val content = noteFileManager.readExportedNotes()
+            _fileContent.value = content ?: "O ficheiro ainda não existe. Exporte as notas primeiro."
+        }
     }
 
     private fun clearForm() {
