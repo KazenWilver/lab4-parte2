@@ -117,9 +117,12 @@ suspend fun exportNotes(notes: List<Note>): String = withContext(Dispatchers.IO)
 
 ### 2.5. Exercício 2: Supabase
 
-1. **Parte 1:** criou-se a tabela `notes` (id int4 PK, title text, content text,
-   timestamp int8) e a política "Insert notes" com acesso público
-   (script em `supabase/notes_table.sql`).
+1. **Parte 1:** criou-se o projeto `lab4-notas` (plano Free, região Frankfurt), a tabela
+   `notes` (id int4 PK, title text, content text, timestamp int8) e a política
+   "Insert notes" com acesso público, através do SQL Editor (script em
+   `supabase/notes_table.sql`). Nos projetos novos, as tabelas não ficam visíveis na API
+   automaticamente, por isso foi preciso acrescentar
+   `grant select, insert, update, delete on public.notes to anon, authenticated;`.
 2. **Parte 2:** adicionou-se o SDK `supabase-kt` (módulo Postgrest) e o cliente
    (`SupabaseProvider`).
 3. **Parte 3:** o `SupabaseNoteDataSource` faz `select`, `upsert` e `delete` na tabela.
@@ -135,7 +138,17 @@ suspend fun delete(note: Note) { notesTable.delete { filter { eq("id", note.id) 
 Sem chaves configuradas, a app continua a funcionar só com o Room e mostra
 "Supabase não configurado: dados guardados só no Room".
 
-_(Inserir aqui a Figura 4: tabela `notes` no Table Editor do Supabase com as notas criadas.)_
+Com as chaves configuradas, ao abrir a app as duas notas que só existiam no Room foram
+enviadas para o Supabase ("Notas sincronizadas com o Supabase"). Depois criou-se a nota
+"Supabase", que ficou guardada nos dois sítios com o mesmo `id` (Figuras 4 e 5).
+
+![Figura 4](capturas/05-app-sincronizada.png)
+
+*Figura 4: Nota guardada no Room e no Supabase.*
+
+![Figura 5](capturas/06-supabase-tabela.png)
+
+*Figura 5: Tabela `notes` no Table Editor do Supabase com as notas enviadas pela app.*
 
 ## 3. Desafios
 
@@ -165,7 +178,7 @@ arquitetura recomendada pela Google (**UI → ViewModel → Repository → fonte
 +-----------------------------------+
 ```
 
-*Figura 5: Wireframe da atividade principal.*
+*Figura 6: Wireframe da atividade principal.*
 
 O utilizador escreve título e conteúdo e carrega em **Guardar nota**. A nota aparece logo na
 lista (lida do Room) e é enviada para o Supabase. **Sincronizar** traz as notas da nuvem.
@@ -214,4 +227,6 @@ próxima sincronização.
 
 ## 5. Repositório GitHub
 
-_(Colocar o link do repositório e enviar o convite de colaborador ao utilizador **joaojdacosta**.)_
+https://github.com/KazenWilver/lab4-parte2
+
+_(Enviar o convite de colaborador ao utilizador **joaojdacosta**.)_

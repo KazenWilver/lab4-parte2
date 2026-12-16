@@ -8,6 +8,9 @@ create table if not exists public.notes (
     timestamp int8 not null
 );
 
+-- Deixa a API (PostgREST) usar a tabela com a chave publica.
+grant select, insert, update, delete on public.notes to anon, authenticated;
+
 alter table public.notes enable row level security;
 
 -- Politica do enunciado: acesso total publico (apenas para desenvolvimento).
