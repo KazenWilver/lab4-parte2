@@ -2,10 +2,10 @@
 
 *Aplicações Móveis, 2026/2027*
 
-**De:** Willfredy Vieira Dias
-**Nº de Matrícula:** _(preencher)_
+**De:** Willfredy Vieira Dias  
+**Nº de Matrícula:** 20200204
 
-**Assunto:** Laboratório 4 - Parte 2: Armazenamento Local e Back-ends no Android
+**Assunto:** Laboratório 4 - Parte 2: Armazenamento Local e Back-ends no Android  
 **Data:** 16/12/2026
 
 ---
@@ -227,6 +227,4 @@ próxima sincronização.
 
 ## 5. Repositório GitHub
 
-https://github.com/KazenWilver/lab4-parte2
-
-_(Enviar o convite de colaborador ao utilizador **joaojdacosta**.)_
+https://github.com/KazenWilver/lab4-parte2 (com o utilizador **joaojdacosta** como colaborador)
