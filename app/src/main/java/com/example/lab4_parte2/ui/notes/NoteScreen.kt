@@ -17,10 +17,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lab4_parte2.ui.settings.SettingSwitch
 
 /** Ecrã principal: formulário para criar notas e lista de notas guardadas. */
 @Composable
 fun NoteScreen(
+    isDarkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NoteViewModel = viewModel()
 ) {
@@ -35,6 +38,12 @@ fun NoteScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(text = "As minhas notas", style = MaterialTheme.typography.headlineSmall)
+
+        SettingSwitch(
+            label = "Tema escuro",
+            checked = isDarkTheme,
+            onCheckedChange = onDarkThemeChange
+        )
 
         OutlinedTextField(
             value = title,
